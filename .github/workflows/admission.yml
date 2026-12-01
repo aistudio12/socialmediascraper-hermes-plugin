@@ -1,0 +1,52 @@
+name: Hermes admission and offline MCP
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/admission.yml'
+      - 'plugin.json'
+      - 'mcp.json'
+      - 'README.md'
+      - 'LICENSE'
+      - 'scripts/stdio_smoke.py'
+permissions:
+  contents: read
+concurrency:
+  group: hermes-admission-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HERMES_HOME: ${{ runner.temp }}/hermes-admission-home
+      HERMES_RUNTIME_DIR: ${{ runner.temp }}/hermes-admission-tools
+    steps:
+      - name: Read this exact public source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Prepare uvx for the separately isolated MCP server
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --target "$RUNNER_TEMP/uv-bootstrap" 'uv==0.13.10'
+          echo "$RUNNER_TEMP/uv-bootstrap/bin" >> "$GITHUB_PATH"
+      - name: Run the pinned official Hermes admission action
+        uses: NousResearch/hermes-agent/.github/actions/plugin-validate@231f45b0325be2a7aed91a69711ba6873cef64cd
+        with:
+          path: ${{ github.workspace }}
+          hermes-ref: 231f45b0325be2a7aed91a69711ba6873cef64cd
+      - name: Validate with explicit dependency preparation, then exercise stdio
+        shell: bash
+        run: |
+          set -euo pipefail
+          validator_python=$(find "$RUNNER_TEMP" -path '*/.build/validator/bin/python' -print -quit)
+          test -n "$validator_python"
+          "$validator_python" -I -m hermes_cli.main plugins validate "$GITHUB_WORKSPACE" --install-deps --json
+          "$validator_python" "$GITHUB_WORKSPACE/scripts/stdio_smoke.py"
