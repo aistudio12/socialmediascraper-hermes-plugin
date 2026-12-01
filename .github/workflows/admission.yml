@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      HERMES_HOME: ${{ runner.temp }}/hermes-admission-home
-      HERMES_RUNTIME_DIR: ${{ runner.temp }}/hermes-admission-tools
+      HERMES_HOME: /tmp/hermes-admission-home-${{ github.run_id }}
+      HERMES_RUNTIME_DIR: /tmp/hermes-admission-tools-${{ github.run_id }}
     steps:
       - name: Read this exact public source commit
         shell: bash
