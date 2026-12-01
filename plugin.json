@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "socialmediascraper",
+  "version": "0.1.1",
+  "description": "Discover social research operations and preview requests offline. Paid execution stays disabled by default.",
+  "author": {
+    "name": "Rui Hua",
+    "url": "https://socialmediascraper.org/"
+  },
+  "homepage": "https://socialmediascraper.org/",
+  "repository": "https://github.com/aistudio12/socialmediascraper-hermes-plugin",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "social-media",
+    "api",
+    "research",
+    "python"
+  ]
+}
